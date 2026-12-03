@@ -45,9 +45,7 @@ The data is modeled as a star schema: one central sales fact table linked to dim
                |
 Region ---- Sales (Fact) ---- Date
                |
-          (other dimensions)
-
-Update this diagram to match your Power Pivot diagram view (for example, add Customer or Payment Method if you modeled them as separate tables).
+            category
 
 Key DAX Measures
 DAX
@@ -58,31 +56,25 @@ Avg Order Value = DIVIDE ( [Total Sales], [Total Orders] )
 Total Orders   = DISTINCTCOUNT ( Sales[Order_ID] )
 Return Rate    = DIVIDE ( [Total Returns], [Total Orders] )
 
-Replace table and column names with the ones in your model, and add your Sales vs Target and YoY Profit measures here.
+Dashboard features
 
-Dashboard Features
-8 KPI cards: Total Sales, Total Profit, Average Order Value, Profit Margin, Return Rate, Total Returns, Total Orders, Total Customers, Total Quantity
-YoY Growth in Profit: line chart of profit trend across 2020-2026
-Sales by Region: Central, East, North, South, West
-Sales by Payment Method: UPI, Net Banking, Cash, Card
-Top Products: Chair, Desk, Laptop, Notebook, Pen
-Sales vs Target: yearly actual sales against target
-Category Performance: Electronics, Furniture, Office Supplies
-Interactive filters: slicers for Category, Sub-Category, and Region, plus a Date timeline. All charts update together.
-Key Insights
-Metric	Finding
-Total Sales	₹74.48 billion
-Total Profit	₹14.44 billion (profit margin 19.38%)
-Average Order Value	₹33,955
-Return Rate	33.28% (166,385 returns out of 500,000 orders), which is high
-Regional Sales	Evenly spread at about ₹14.8B-₹14.9B per region; gap between best and worst is under 1%
-Top Products	Desk (~₹12.9B), Pen and Notebook (~₹12.6B); Laptop is weakest at ~₹6.75B
-Category Mix	Balanced: Electronics, Furniture, and Office Supplies each contribute roughly one third
-Payment Methods	Nearly equal at about ₹18.6B each (UPI, Net Banking, Cash, Card); cash is still significant
-Profit Trend	Flat year over year at about ₹2.04B-₹2.08B per year, with no clear upward trend
-Sales vs Target	Actual sales of ~₹10.5B-₹10.7B per year against a ~₹13.99B target, missing targets by roughly 24%
+9 KPI cards: Total Sales, Total Profit, Average Order Value, Profit Margin, Return Rate, Total Returns, Total Orders, Total Customers, and Total Quantity
+Charts for year-over-year profit growth, sales by region, sales by payment method, top products, category performance, and sales vs target
+Slicers for Sub-Category, Region, and Category, plus a date timeline, so every chart updates together
+A "Key highlights" panel summarizing the findings and recommended actions
+
+Key insights
+
+₹74.5B in sales and ₹14.4B in profit (19.38% margin) from 500K orders, 10K customers, and 2.75M units sold
+Profit is flat at about ₹2.0-2.1B per year since 2020, so growth has plateaued
+Regions and payment methods are evenly balanced: each region contributes about ₹14.8-14.9B, and each payment method about ₹18.6B
+Desk (12.9B), Pen (12.7B), and Notebook (12.6B) lead; Laptop is the weakest at 6.8B, about half the leaders
+The 33% return rate (166K returns) is a major drag on margin
+
 Recommendations
-Reduce the return rate. At 33%, returns are the biggest risk to profit. Investigate returns by product, category, and region.
-Close the sales-target gap. Targets are consistently missed by about 24%, so either improve execution or revisit target setting.
-Push Laptop sales. Laptop is the weakest product and offers the most room to grow.
-Find levers to break the flat profit trend. Look at pricing, discounts, and product mix.
+
+Investigate the root causes of returns
+Review Laptop pricing, positioning, and demand
+Look for new growth drivers beyond the current flat trend
+
+Tools: Excel · Power Query · Power Pivot · DAX · PivotTables · Slicers
