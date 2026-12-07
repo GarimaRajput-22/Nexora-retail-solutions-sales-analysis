@@ -199,6 +199,6 @@ Worth reviewing before sharing the dashboard more widely:
 ## Author
 
 **Your Name**
-[LinkedIn](https://linkedin.com/in/your-profile) · [GitHub](https://github.com/GarimaRajput-22) · garimarajputapril@gmailcom
+[LinkedIn](https://linkedin.com/in/garima-rajput-047b61346) · [GitHub](https://github.com/GarimaRajput-22) · garimarajputapril@gmailcom
 
 *If you found this project useful, consider giving it a ⭐.*
