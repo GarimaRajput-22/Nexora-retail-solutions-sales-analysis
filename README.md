@@ -1,80 +1,204 @@
-# Sales Analysis Dashboard: Nexora Retail Solutions (2020-2026)
-**Excel | Power Query | Power Pivot | DAX**
+# Nexora Retail Solutions: Sales Analysis Dashboard (2020–2026)
 
-https://docs.google.com/spreadsheets/d/10BLIhaMWLbU0EEzFjOS9KSkCqQa5henc/edit?usp=sharing&ouid=103163278716960411986&rtpof=true&sd=true 
+An interactive Excel dashboard that analyses seven years of retail sales for **Nexora Retail Solutions**. The workbook is built on a **star schema** data model (Power Pivot / Data Model) and uses DAX measures, PivotTables, slicers, and a timeline to track sales, profit, returns, regional performance, product mix, payment behaviour, and progress against targets.
 
-An interactive Excel dashboard that analyzes six years of retail sales, profit, returns, and target performance for Nexora Retail Solutions. Built with Power Query, Power Pivot (star schema), and DAX.
+![Dashboard Preview](Nexora_Analysis_Dashboard.png)
 
-Dashboard Preview
+---
 
-Table of Contents
-Project Overview
-Business Questions
-Tools and Skills
-Data Model
-Key DAX Measures
-Dashboard Features
-Key Insights
-Recommendations
-Repository Structure
-How to Use
-Author
-Project Overview
+## Table of Contents
+1. [Project Overview](#project-overview)
+2. [Business Objectives](#business-objectives)
+3. [Data Model (Star Schema)](#data-model-star-schema)
+4. [Key Metrics](#key-metrics)
+5. [Dashboard Components](#dashboard-components)
+6. [Key Insights](#key-insights)
+7. [Recommendations](#recommendations)
+8. [Tools & Techniques](#tools--techniques)
+9. [How to Use the Dashboard](#how-to-use-the-dashboard)
+10. [Repository Structure](#repository-structure)
+11. [Known Data Notes](#known-data-notes)
+12. [Author](#author)
 
-Nexora Retail Solutions sells Furniture, Electronics, and Office Supplies across five regions. This project turns raw transactional data into a single-page dashboard so decision-makers can track performance, spot problems, and filter results by category, sub-category, region, and time.
+---
 
-Dataset scope: 500,000 orders | 10,000 customers | 2.75M units sold | 2020-2026
+## Project Overview
 
-Business Questions
-How are sales and profit performing overall, and is profit growing year over year?
-Which regions, categories, and products drive the most revenue?
-Which payment methods do customers prefer?
-How large is the return problem?
-Is the business meeting its sales targets?
-Tools and Skills
-Tool	Used for
-Power Query	Data cleaning, transformation, and loading
-Power Pivot	Data modeling (star schema) and relationships
-DAX	KPI and time-intelligence measures
-Excel	PivotTables, charts, slicers, timeline, dashboard layout
-Data Model
+| Item | Detail |
+|---|---|
+| **Company** | Nexora Retail Solutions |
+| **Period covered** | 2020 – 2026 |
+| **Volume** | 500K orders · 10,000 customers · 2.75M units sold |
+| **Tool** | Microsoft Excel (Power Query, Power Pivot, PivotTables, Slicers) |
+| **Data model** | Star schema (one fact table, multiple dimension tables) |
+| **Currency** | Indian Rupee (₹) |
 
-The data is modeled as a star schema: one central sales fact table linked to dimension tables.
+The dashboard gives management a single-page view of commercial performance and lets them filter by **Category**, **Sub-Category**, **Region**, and **Date**.
 
-            Product
-               |
-Region ---- Sales (Fact) ---- Date
-               |
-            category
+---
 
-Key DAX Measures
-DAX
-Total Sales    = SUM ( Sales[Sales_Amount] )
-Total Profit   = SUM ( Sales[Profit] )
+## Business Objectives
+
+- Measure overall sales, profit, and profit margin across the period.
+- Identify growth trends and year-over-year (YoY) profit movement.
+- Compare performance across regions, products, categories, and payment methods.
+- Monitor return rate and understand its impact on profitability.
+- Evaluate actual sales against annual targets.
+
+---
+
+## Data Model (Star Schema)
+
+The workbook follows a star schema: a central **fact table** holding transactional measures, connected to descriptive **dimension tables** through one-to-many relationships.
+
+```
+                    ┌──────────────┐
+                    │  Dim_Date    │
+                    └──────┬───────┘
+                           │
+┌──────────────┐    ┌──────┴───────┐    ┌───────────────┐
+│ Dim_Customer ├────┤  Fact_Sales  ├────┤  Dim_Product  │
+└──────────────┘    └──────┬───────┘    └───────────────┘
+                           │
+              ┌────────────┴────────────┐
+       ┌──────┴───────┐         ┌───────┴────────┐
+       │  Dim_Region  │         │ Dim_Payment    │
+       └──────────────┘         └────────────────┘
+```
+
+> Table and column names below are indicative. Adjust them to match your workbook.
+
+| Table | Type | Description (typical columns) |
+|---|---|---|
+| `Fact_Sales` | Fact | Order ID, Date Key, Customer Key, Product Key, Region Key, Payment Key, Quantity, Sales, Profit, Return Flag |
+| `Dim_Date` | Dimension | Date, Year, Quarter, Month, Month Name |
+| `Dim_Product` | Dimension | Product Key, Product Name, Sub-Category, Category |
+| `Dim_Region` | Dimension | Region Key, Region (Central, East, North, South, West) |
+| `Dim_Customer` | Dimension | Customer Key, Customer attributes |
+| `Dim_Payment` | Dimension | Payment Key, Payment Method (UPI, Net Banking, Cash, Card) |
+| `Targets` | Supporting | Year, Sales Target |
+
+**Why a star schema?** It keeps the model simple and fast, avoids redundant data, makes DAX measures easier to write, and lets slicers filter every visual consistently.
+
+---
+
+## Key Metrics
+
+| KPI | Value |
+|---|---|
+| Total Sales | ₹74.48 B |
+| Total Profit | ₹14.44 B |
+| Profit Margin | 19.38% |
+| Average Order Value | ₹33,955.30 |
+| Total Orders | 500K |
+| Total Customers | 10,000 |
+| Total Quantity | 2.75M |
+| Total Returns | 166K |
+| Return Rate | 33.28% |
+
+Typical DAX measures behind these KPIs:
+
+```DAX
+Total Sales    = SUM ( Fact_Sales[Sales] )
+Total Profit   = SUM ( Fact_Sales[Profit] )
 Profit Margin  = DIVIDE ( [Total Profit], [Total Sales] )
-Avg Order Value = DIVIDE ( [Total Sales], [Total Orders] )
-Total Orders   = DISTINCTCOUNT ( Sales[Order_ID] )
+Total Orders   = DISTINCTCOUNT ( Fact_Sales[Order ID] )
+Total Returns  = CALCULATE ( [Total Orders], Fact_Sales[Return Flag] = 1 )
 Return Rate    = DIVIDE ( [Total Returns], [Total Orders] )
+Avg Order Value = DIVIDE ( [Total Sales], [Total Orders] )
+```
 
-Dashboard features
+---
 
-9 KPI cards: Total Sales, Total Profit, Average Order Value, Profit Margin, Return Rate, Total Returns, Total Orders, Total Customers, and Total Quantity
-Charts for year-over-year profit growth, sales by region, sales by payment method, top products, category performance, and sales vs target
-Slicers for Sub-Category, Region, and Category, plus a date timeline, so every chart updates together
-A "Key highlights" panel summarizing the findings and recommended actions
+## Dashboard Components
 
-Key insights
+| Visual | Purpose |
+|---|---|
+| **KPI cards** | Headline metrics at a glance |
+| **YoY Growth in Profit** (line chart) | Profit trend from 2020 to 2026 |
+| **Sales by Region** (column chart) | Compare Central, East, North, South, West |
+| **Sales by Payment Method** (bar chart) | UPI, Net Banking, Cash, Card |
+| **Top Products** (column chart) | Chair, Desk, Laptop, Notebook, Pen |
+| **Sales vs Target** (bar chart) | Actual sales against annual target |
+| **Category Performance** (donut chart) | Share of Electronics, Furniture, Office Supplies |
+| **Slicers** | Category, Sub-Category, Region |
+| **Timeline** | Filter by year / period |
 
-₹74.5B in sales and ₹14.4B in profit (19.38% margin) from 500K orders, 10K customers, and 2.75M units sold
-Profit is flat at about ₹2.0-2.1B per year since 2020, so growth has plateaued
-Regions and payment methods are evenly balanced: each region contributes about ₹14.8-14.9B, and each payment method about ₹18.6B
-Desk (12.9B), Pen (12.7B), and Notebook (12.6B) lead; Laptop is the weakest at 6.8B, about half the leaders
-The 33% return rate (166K returns) is a major drag on margin
+---
 
-Recommendations
+## Key Insights
 
-Investigate the root causes of returns
-Review Laptop pricing, positioning, and demand
-Look for new growth drivers beyond the current flat trend
+1. **Healthy profitability:** Profit margin is 19.38%, with ₹14.44 B profit on ₹74.48 B sales.
+2. **Large volume base:** 500K orders from 10,000 customers and 2.75M units sold.
+3. **Even regional spread:** South and West (~₹14.93 B / ₹14.92 B) and Central (~₹14.92 B) lead; East is ~₹14.88 B and North is lowest at ~₹14.83 B. The gap between best and worst is under 1%.
+4. **Top products:** Desk (~₹12.9 B) and Notebook/Pen (~₹12.6 B) lead; **Laptop is the weakest at ~₹6.75 B**, which suggests room to grow.
+5. **Balanced category mix:** Office Supplies 34%, Electronics 33%, Furniture 33%, so there is no over-reliance on one category.
+6. **Payment methods are nearly equal:** UPI (~₹18.63 B), Net Banking (~₹18.65 B), Cash (~₹18.6 B), Card (~₹18.59 B). Digital payments are strong, but cash remains significant.
+7. **Flat profit growth:** Annual profit stays around ₹2.04–2.08 B with minor ups and downs and no clear upward trend.
+8. **Targets consistently missed:** Actual sales of ~₹10.5–10.7 B per year against a ~₹13.99 B target, a shortfall of roughly 24%.
+9. **High return rate:** 166K returns (33.28%) is a major concern for profitability.
 
-Tools: Excel · Power Query · Power Pivot · DAX · PivotTables · Slicers
+---
+
+## Recommendations
+
+- **Reduce returns:** Investigate return reasons by product, region, and payment method; improve quality checks, product descriptions, and delivery.
+- **Grow Laptops:** Review pricing, promotions, and bundling for the weakest top product.
+- **Reset or support targets:** Either re-baseline targets to realistic levels or add growth initiatives to close the ~24% gap.
+- **Unlock profit growth:** Focus on higher-margin products and cost control, since profit has been flat for seven years.
+- **Differentiate regions:** Sales are even everywhere, so test region-specific campaigns, starting with North, the lowest performer.
+- **Optimise payments:** Encourage digital payments (UPI, Net Banking, Card) to lower cash-handling costs.
+
+---
+
+## Tools & Techniques
+
+- **Microsoft Excel** (365 / 2019+)
+- **Power Query** for data cleaning and transformation
+- **Power Pivot / Data Model** for the star schema and relationships
+- **DAX** for calculated measures
+- **PivotTables & PivotCharts** for analysis and visuals
+- **Slicers & Timeline** for interactivity
+- **Dashboard design:** KPI cards, consistent colour theme, single-page layout
+
+---
+
+## How to Use the Dashboard
+
+1. Open `Nexora_Analysis_Dashboard.xlsx` in Excel 2016 or later (Excel 365 recommended).
+2. Enable **Data Model / Power Pivot** if prompted. Click **Refresh All** if the source data changes.
+3. Use the **Category**, **Sub-Category**, and **Region** slicers to filter the dashboard.
+4. Use the **Date timeline** to select a year or range.
+5. Click **Clear Filter** on any slicer to reset the view.
+
+---
+
+## Repository Structure
+
+```
+├── Nexora_Analysis_Dashboard.xlsx     # Main workbook (model + dashboard)
+├── Nexora_Analysis_Dashboard.png      # Dashboard screenshot
+├── data/                              # Source / raw data files (optional)
+└── README.md
+```
+
+---
+
+## Known Data Notes
+
+Worth reviewing before sharing the dashboard more widely:
+
+- **Average Order Value:** ₹74.48 B ÷ 500K orders ≈ ₹148,960, which does not match the ₹33,955.30 shown. Check how this measure is defined (for example, per line item or per customer).
+- **Profit figure in insights:** ₹14.44 B is about ₹1,444 crore, not "₹14.4 lakh crore" as the original insight text states.
+- **Sales vs Target chart:** Target labels show ₹1,399.4 M, while the insights cite ~₹13.99 B. Confirm the unit.
+- **Return rate of 33.28%** is unusually high and should be validated against the source data.
+- **Chart title typo:** "Category pefomance" should read "Category Performance".
+
+---
+
+## Author
+
+**Your Name**
+[LinkedIn](https://linkedin.com/in/your-profile) · [GitHub](https://github.com/GarimaRajput-22) · garimarajputapril@gmailcom
+
+*If you found this project useful, consider giving it a ⭐.*
